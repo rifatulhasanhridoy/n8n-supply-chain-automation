@@ -1,0 +1,137 @@
+{
+  "name": "Supply Chain Data Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "q": "subject:Supply Chain"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aecd9e2d-68ca-4b87-86e0-91578e7c103c",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "u7CqqrksU6wn1Fs6",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=$binary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e705448f-576e-496d-8988-8adebe6d360b",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "={{ Object.keys($binary)[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "66c71c2c-9829-4fda-8a7f-217b5cc5b3cd",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO supply_chain (\n    product_type, sku, price, availability, products_sold,\n    revenue, customer_demographics, stock_levels, lead_times,\n    order_quantities, shipping_times, shipping_carrier, shipping_costs,\n    supplier_name, location, production_volumes, manufacturing_lead_time,\n    manufacturing_costs, inspection_results, defect_rates,\n    transportation_mode, routes, costs\n) VALUES (\n    '{{ $json[\"Product type\"] }}',\n    '{{ $json[\"SKU\"] }}',\n    {{ $json[\"Price\"] }},\n    {{ $json[\"Availability\"] }},\n    {{ $json[\"Number of products sold\"] }},\n    {{ $json[\"Revenue generated\"] }},\n    '{{ $json[\"Customer demographics\"] }}',\n    {{ $json[\"Stock levels\"] }},\n    {{ $json[\"Lead times\"] }},\n    {{ $json[\"Order quantities\"] }},\n    {{ $json[\"Shipping times\"] }},\n    '{{ $json[\"Shipping carriers\"] }}',\n    {{ $json[\"Shipping costs\"] }},\n    '{{ $json[\"Supplier name\"] }}',\n    '{{ $json[\"Location\"] }}',\n    {{ $json[\"Production volumes\"] }},\n    {{ $json[\"Manufacturing lead time\"] }},\n    {{ $json[\"Manufacturing costs\"] }},\n    '{{ $json[\"Inspection results\"] }}',\n    {{ $json[\"Defect rates\"] }},\n    '{{ $json[\"Transportation modes\"] }}',\n    '{{ $json[\"Routes\"] }}',\n    {{ $json[\"Costs\"] }}\n)",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "b560b1a8-a989-4ffc-926b-5956985b226c",
+      "name": "Microsoft SQL",
+      "credentials": {
+        "microsoftSql": {
+          "id": "LIa5mP6ddzB5hGuN",
+          "name": "Microsoft SQL account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "604e6ee7-74c7-4309-bc0d-326fd7bce91b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "13f60a86314bed3c5f9a96d9dee3c445e86d250399231bea130dd1057e053377"
+  },
+  "id": "DEQdcpJ9DHu4paDp",
+  "tags": []
+}
